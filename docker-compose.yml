@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  # Aplicação Python
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: order_integration_app
+    volumes:
+      - ./src:/app/src                    # Hot reload durante dev
+      - ./data:/app/data                  # Input CSV
+      - ./reports:/app/reports            # Output relatórios
+      - ./tests:/app/tests                # Testes
+    environment:
+      - DATABASE_URL=postgresql://orders_user:orders_pass@db:5432/orders_db
+      - API_BASE_URL=https://jsonplaceholder.typicode.com
+      - LOG_LEVEL=INFO
+      - PYTHONUNBUFFERED=1                # Logs em tempo real
+    depends_on:
+      db:
+        condition: service_healthy        # Espera DB estar pronto
+    networks:
+      - order_network
+    #    command: python -m src.main           # Comando padrão
+    # Para desenvolvimento, pode comentar o command e usar:
+    # stdin_open: true
+    # tty: true
+
+  # Banco de Dados PostgreSQL
+  db:
+    image: postgres:15-alpine
+    container_name: order_integration_db
+    environment:
+      - POSTGRES_DB=orders_db
+      - POSTGRES_USER=orders_user
+      - POSTGRES_PASSWORD=orders_pass
+      - POSTGRES_INITDB_ARGS=--encoding=UTF-8 --lc-collate=pt_BR.UTF-8 --lc-ctype=pt_BR.UTF-8
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql  # Schema inicial
+    ports:
+      - "5432:5432"                       # Expõe para ferramentas externas (DBeaver, etc)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orders_user -d orders_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - order_network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  order_network:
+    driver: bridge

@@ -185,7 +185,7 @@ python -m src.main
 ### 3. Verifique os resultados
 
 - **Relatórios**: Gerados na pasta `reports/`
-- **Logs**: Pasta `logs/` ou `docker-compose logs app`
+- **Logs**: Pasta `docker-compose logs app`
 - **Banco de dados**: Conecte-se ao PostgreSQL para consultar
 
 ---
@@ -231,13 +231,11 @@ order-integration/
 │
 ├── reports/                      # Relatórios gerados
 │
-├── logs/                         # Arquivos de log
 │
 ├── docker-compose.yml            # Orquestração Docker
 ├── Dockerfile                    # Imagem Python
 ├── requirements.txt              # Dependências Python
 ├── alembic.ini                   # Configuração Alembic
-├── ALEMBIC_GUIDE.md             # Guia de migrações
 └── README.md                     # Este arquivo
 ```
 
